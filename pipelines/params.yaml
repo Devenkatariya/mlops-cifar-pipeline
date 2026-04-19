@@ -1,0 +1,12 @@
+train:
+  epochs: 30
+  batch_size: 128
+  lr: 0.001
+  seed: 42
+
+evaluate:
+  min_accuracy: 0.85
+
+model:
+  architecture: resnet18
+  num_classes: 10

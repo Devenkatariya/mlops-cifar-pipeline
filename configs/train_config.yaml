@@ -1,0 +1,20 @@
+training:
+  epochs: 30
+  batch_size: 128
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  momentum: 0.9
+  scheduler: "cosine"       # cosine | step | plateau
+  warmup_epochs: 5
+  seed: 42
+  num_workers: 4
+
+data:
+  dataset: "cifar10"
+  data_dir: "./data"
+  val_split: 0.1
+  augmentation: true
+
+quality_gate:
+  min_accuracy: 0.85        # Model must hit 85% to be registered
+  min_per_class_accuracy: 0.75

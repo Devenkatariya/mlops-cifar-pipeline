@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/ build/
+venv/ .venv/
+.env
+data/
+models/*.pth
+mlruns/
+results/*.png
+results/*.json
+results/*.csv
+.dvc/cache/
+.DS_Store
+*.log

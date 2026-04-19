@@ -1,0 +1,45 @@
+stages:
+  prepare:
+    cmd: python -m src.data.pipeline prepare
+    deps:
+      - src/data/pipeline.py
+      - src/data/dataset.py
+    outs:
+      - data/cifar10/
+
+  train:
+    cmd: python -m src.model.trainer
+    deps:
+      - src/model/trainer.py
+      - src/model/resnet.py
+      - data/cifar10/
+      - configs/train_config.yaml
+    params:
+      - pipelines/params.yaml:
+          - train
+          - model
+    outs:
+      - models/best_model.pth
+    metrics:
+      - results/train_metrics.json:
+          cache: false
+
+  evaluate:
+    cmd: python -m src.evaluate.metrics
+    deps:
+      - src/evaluate/metrics.py
+      - src/evaluate/quality_gate.py
+      - models/best_model.pth
+      - data/cifar10/
+    metrics:
+      - results/eval_metrics.json:
+          cache: false
+    plots:
+      - results/confusion_matrix.png
+
+  register:
+    cmd: python -m src.registry.mlflow_registry
+    deps:
+      - src/registry/mlflow_registry.py
+      - models/best_model.pth
+      - results/eval_metrics.json

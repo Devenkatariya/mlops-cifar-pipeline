@@ -1,0 +1,66 @@
+name: ML Pipeline CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e .
+
+      - name: Run unit tests
+        run: pytest tests/ -v --tb=short
+
+      - name: Lint check
+        run: flake8 src/ --max-line-length=100 --ignore=E501,W503
+
+  train-and-evaluate:
+    runs-on: ubuntu-latest
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e .
+
+      - name: Run pipeline (CPU — smoke test only)
+        run: |
+          python -c "
+          from src.data import get_dataloaders
+          train_loader, val_loader, test_loader = get_dataloaders(batch_size=32)
+          print(f'Train batches: {len(train_loader)}')
+          print(f'Val batches:   {len(val_loader)}')
+          print(f'Test batches:  {len(test_loader)}')
+          print('Pipeline smoke test passed.')
+          "
+
+      - name: Upload results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pipeline-results
+          path: results/

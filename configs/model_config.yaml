@@ -1,0 +1,17 @@
+model:
+  architecture: "resnet18"  # resnet18 | resnet34 | resnet50
+  num_classes: 10
+  pretrained: false         # Train from scratch on CIFAR-10
+  dropout: 0.1
+
+classes:
+  - airplane
+  - automobile
+  - bird
+  - cat
+  - deer
+  - dog
+  - frog
+  - horse
+  - ship
+  - truck
